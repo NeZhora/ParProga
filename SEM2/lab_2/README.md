@@ -15,6 +15,25 @@
 
 В 1ж начало каждой цепочки лежит в первых четырёх строках или двух правых столбцах. Эти ячейки не меняются в исходном цикле. Все обновляемые ячейки принадлежат ровно одной цепочке, поэтому во время вычисления обмен не нужен. Если требуется выходной файл, ранг 0 собирает цепочки в обычную матрицу. В 3ж левый край `b` и последняя строка остаются нулевыми. Массивы выделяются в куче и поддерживают прямоугольные сетки, включая `5000×5000`.
 
+## Запуск на Windows
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_loops.ps1 -Full
+```
+
+Эта команда запускает всю лабораторную. Для отдельной задачи выберите одну строку.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_ref.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_1zh.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_2zh.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_3zh.ps1
+```
+
+При отдельном запуске имя CSV содержит вариант, например `loops-mpi-1zh.csv`.
+
+Запускайте из корня репозитория. Скрипт проверит совпадение результатов на сетке `77×83` и запишет замеры в `build-local/loops-omp.csv` и `build-local/loops-mpi.csv`. Эти файлы можно передать скрипту [построения графиков](../../README.md#локальный-запуск-на-windows).
+
 ## Запуск на кластере
 
 Из корня копии репозитория на головном узле:

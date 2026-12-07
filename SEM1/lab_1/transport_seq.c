@@ -24,7 +24,12 @@ double get_time_sec(void)
 // Вспомогательные функции
 double phi(double x) { return sin(2.0 * M_PI * x); }
 double psi(double t) { return -sin(2.0 * M_PI * A_COEFF * t); }
-double f_rhs(double t, double x) { return 0.0; }
+double f_rhs(double t, double x)
+{
+    (void)t;
+    (void)x;
+    return 0.0;
+}
 double exact_solution(double t, double x) { return sin(2.0 * M_PI * (x - A_COEFF * t)); }
 
 // Схема 1: Явный левый уголок

@@ -1,5 +1,5 @@
 CC = gcc
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Wpedantic
 
-matmul: matmul.c
+matmul: matmul.c ../wall_time.h
 	$(CC) $(CFLAGS) -fopenmp $< -o $@ -lm

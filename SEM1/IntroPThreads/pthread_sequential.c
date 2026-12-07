@@ -50,10 +50,10 @@ void *sequential_access(void *arg)
     /* Освобождаем mutex */
     pthread_mutex_unlock(&mutex);
 
-    pthread_exit(NULL);
+    return NULL;
 }
 
-int main(int argc, char *argv[])
+int main(void)
 {
     pthread_t threads[NUM_THREADS];
     int thread_ids[NUM_THREADS];

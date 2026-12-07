@@ -23,10 +23,10 @@ void *hello_func(void *arg)
            data->thread_id, data->total_threads);
 
     /* Завершаем поток. Возвращаем NULL, т.к. ничего не нужно передавать обратно. */
-    pthread_exit(NULL);
+    return NULL;
 }
 
-int main(int argc, char *argv[])
+int main(void)
 {
     pthread_t threads[NUM_THREADS];       /* Массив идентификаторов потоков */
     thread_data_t thread_data[NUM_THREADS]; /* Массив данных для каждого потока */

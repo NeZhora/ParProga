@@ -7,8 +7,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-#include <windows.h>
+#include "../wall_time.h"
+
+#ifdef MATMUL_CUDA
+#include "cuda/matmul_cuda.h"
 #endif
 
 typedef struct {
@@ -16,10 +18,11 @@ typedef struct {
     int stride;
 } Matrix;
 
-enum { NAIVE, TRANSPOSED, STRASSEN, TRANSPOSED_OMP, STRASSEN_OMP };
+enum { NAIVE, TRANSPOSED, STRASSEN, TRANSPOSED_OMP, STRASSEN_OMP, CUDA_KERNEL, CUDA_TOTAL };
 
 static const char *const method_names[] = {
-    "naive", "transposed", "strassen", "transposed_omp", "strassen_omp"
+    "naive", "transposed", "strassen", "transposed_omp", "strassen_omp",
+    "cuda_kernel", "cuda_total"
 };
 
 static void *allocate(size_t count, size_t size)
@@ -315,19 +318,11 @@ static int compare_seconds(const void *a, const void *b)
     return (x > y) - (x < y);
 }
 
-static double wall_time(void)
+static void print_median(int n, int method, int threads, int repeats, double *seconds)
 {
-#ifdef _WIN32
-    /* MinGW's OpenMP timer can round small products to zero milliseconds. */
-    static LARGE_INTEGER frequency;
-    LARGE_INTEGER now;
-    if (!frequency.QuadPart)
-        QueryPerformanceFrequency(&frequency);
-    QueryPerformanceCounter(&now);
-    return (double)now.QuadPart / frequency.QuadPart;
-#else
-    return omp_get_wtime();
-#endif
+    qsort(seconds, (size_t)repeats, sizeof *seconds, compare_seconds);
+    double median = (seconds[(repeats - 1) / 2] + seconds[repeats / 2]) / 2;
+    printf("%d,%s,%d,%.12g\n", n, method_names[method], threads, median);
 }
 
 static void measure(const Benchmark *bench, int method, double *result,
@@ -340,10 +335,27 @@ static void measure(const Benchmark *bench, int method, double *result,
         seconds[rep] = wall_time() - start;
         verify(result, expected, bench->n, ones, method);
     }
-    qsort(seconds, (size_t)repeats, sizeof *seconds, compare_seconds);
-    double median = (seconds[(repeats - 1) / 2] + seconds[repeats / 2]) / 2;
-    printf("%d,%s,%d,%.12g\n", bench->n, method_names[method], threads, median);
+    print_median(bench->n, method, threads, repeats, seconds);
 }
+
+#ifdef MATMUL_CUDA
+static void measure_cuda(const Benchmark *bench, double *result, const double *expected,
+                         int repeats, double *seconds)
+{
+    CudaMatmul *gpu = cuda_prepare(bench->n);
+    double *kernel_seconds = allocate((size_t)repeats, sizeof *kernel_seconds);
+    double warmup_kernel, warmup_total;
+    cuda_multiply(gpu, bench->a, bench->b, result, &warmup_kernel, &warmup_total);
+    for (int rep = 0; rep < repeats; ++rep) {
+        cuda_multiply(gpu, bench->a, bench->b, result, &kernel_seconds[rep], &seconds[rep]);
+        verify(result, expected, bench->n, 0, CUDA_KERNEL);
+    }
+    print_median(bench->n, CUDA_KERNEL, 0, repeats, kernel_seconds);
+    print_median(bench->n, CUDA_TOTAL, 0, repeats, seconds);
+    free(kernel_seconds);
+    cuda_release(gpu);
+}
+#endif
 
 int main(int argc, char **argv)
 {
@@ -398,6 +410,10 @@ int main(int argc, char **argv)
             break;
         threads = threads <= max_threads / 2 ? 2 * threads : max_threads;
     }
+
+#ifdef MATMUL_CUDA
+    measure_cuda(&bench, result, reference, repeats, seconds);
+#endif
 
     free(bench.c);
     free(bench.b_pad);

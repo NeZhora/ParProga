@@ -72,8 +72,6 @@ int main(int argc, char *argv[])
         local_count = base_count;
         local_start = remainder * (base_count + 1) + (rank - remainder) * base_count;
     }
-    int local_end = local_start + local_count - 1;
-
     /* Выделяем массивы для локальных данных.
      * Добавляем 1 ghost-точку слева (если rank > 0). */
     int has_left_ghost = (rank > 0) ? 1 : 0;
@@ -107,7 +105,6 @@ int main(int argc, char *argv[])
         double t_k = k * tau;
         //обмен граничными точками
 
-        double send_val = u_curr[has_left_ghost];  /* Первая реальная точка */
         double recv_val = 0.0;
 
 

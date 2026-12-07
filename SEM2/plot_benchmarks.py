@@ -54,8 +54,9 @@ def plot_matmul(path, out):
 
     time_series = {}
     speedups, efficiencies = {}, {}
+    cuda_labels = {"cuda_kernel": "CUDA, ядро", "cuda_total": "CUDA, с копированием"}
     for (method, workers), values in times.items():
-        label = f"{method}, p={workers}" if method.endswith("_omp") else method
+        label = f"{method}, p={workers}" if method.endswith("_omp") else cuda_labels.get(method, method)
         time_series[label] = values
         if method.endswith("_omp"):
             base = times.get((method.removesuffix("_omp"), 1), {})
@@ -63,6 +64,11 @@ def plot_matmul(path, out):
             if speedup:
                 speedups[label] = speedup
                 efficiencies[label] = {n: s / workers for n, s in speedup.items()}
+        elif method in cuda_labels:
+            base = times.get(("transposed", 1), {})
+            speedup = {n: base[n] / t for n, t in values.items() if n in base}
+            if speedup:
+                speedups[label] = speedup
 
     save_plot(time_series, "Размер матриц N", "Время, с", out / "matrix-time.png",
               log_x=True, log_y=True)
@@ -106,7 +112,7 @@ def plot_loops(paths, out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Plot performance from SLURM benchmark output")
+    parser = argparse.ArgumentParser(description="Plot performance from benchmark CSV files")
     parser.add_argument("lab", choices=("matrix", "loops"))
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--out", type=Path, default=Path("plots"))

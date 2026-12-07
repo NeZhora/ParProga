@@ -1,6 +1,7 @@
 #include <omp.h>
 
 #include "loops.h"
+#include "../wall_time.h"
 
 static void sequential(int variant, double *a, double *b, int rows, int cols)
 {
@@ -104,14 +105,14 @@ int main(int argc, char **argv)
     }
     for (int rep = 0; rep < repeats; ++rep) {
         fill_rows(a, 0, rows, cols);
-        double start = omp_get_wtime();
+        double start = wall_time();
         if (!parallel)
             sequential(variant, a, b, rows, cols);
         else if (variant == REFERENCE)
             reference_omp(a, rows, cols);
         else
             two_zh_omp(a, b, rows, cols);
-        seconds[rep] = omp_get_wtime() - start;
+        seconds[rep] = wall_time() - start;
     }
 
     if (argc == 7)

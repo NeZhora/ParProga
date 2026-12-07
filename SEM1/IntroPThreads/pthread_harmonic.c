@@ -30,7 +30,7 @@ void *compute_sum(void *arg)
     }
 
     data->partial_sum = sum;
-    pthread_exit(NULL);
+    return NULL;
 }
 
 int main(int argc, char *argv[])
