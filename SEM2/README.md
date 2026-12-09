@@ -1,76 +1,37 @@
 # Параллельное программирование. Второй семестр
 
-## Перед запуском
+Откройте PowerShell в корне ParProga. Каждый сценарий собирает выбранную программу и выводит результат в терминал. Лабораторные сохраняют табличные данные в CSV в папке `build-local`.
 
-Откройте PowerShell в корне репозитория и выберите нужную команду. Исполняемые файлы и результаты сохраняются в `build-local`. Для повторного построения графиков из CSV нужны Python и Matplotlib. [Все команды запуска](../README.md) · [План защиты](../План%20сдачи.md)
+| Работа | Команда для Windows | Результат в терминале |
+| --- | --- | --- |
+| [Вводные задачи OpenMP](IntroOpenMP/README.md) | `.\SEM2\IntroOpenMP\run_omp_hello.cmd` | Номера потоков. Команды для суммы и счётчика есть в README работы. |
+| [Лаба 1. Матрицы](lab_1/README.md) | `.\SEM2\lab_1\run_matmul.cmd` | Проверка матриц из единиц и времена четырёх методов. |
+| [Лаба 2. OpenMP](lab_2/README.md) | `.\SEM2\lab_2\run_loops.cmd` | Замеры эталона и 2ж. |
+| [Лаба 2. MPI](lab_2/README.md) | `.\SEM2\lab_2\run_loops_mpi.cmd` | Замеры эталона, 1ж и 3ж. |
+| [Лаба 3. Вариант В4](lab_3/README.md) | `.\SEM2\lab_3\run_numerov.cmd` | Сетка, число итераций и невязка для пяти значений параметра. |
 
-## Вводные задачи по OpenMP
-
-1. Запустите `.\SEM2\IntroOpenMP\run_omp_hello.cmd`. При настройках по умолчанию в консоли появится по строке от каждого из четырёх потоков. Порядок строк может меняться.
-2. Запустите `.\SEM2\IntroOpenMP\run_omp_harmonic.cmd -N 10`. Потоки считают свои части ряда, затем главный поток складывает результаты. В консоли ожидается `Sum = 2.928968253968254`.
-3. Запустите `.\SEM2\IntroOpenMP\run_omp_seq.cmd`. Потоки увеличивают общий счётчик по порядку. При четырёх потоках последняя строка — `Final value = 4`.
+[Требования к инструментам](../README.md#сборка-на-другом-пк) · [PDF для защиты](reports/) · [План сдачи](../План%20сдачи.md)
 
 ## Лабораторная 1. Умножение матриц
 
-Сравниваем наивное умножение, умножение с транспонированием и алгоритм Штрассена, включая версии на OpenMP.
+После прогона возьмите `build-local/matmul.csv`. Для графиков нужны Python и Matplotlib.
 
-1. Запустите замер на размерах от 32 до 1024.
+```powershell
+python .\SEM2\plot_benchmarks.py matrix .\build-local\matmul.csv --out .\build-local\plots-matrix
+```
 
-   ```powershell
-   .\SEM2\lab_1\run_matmul.cmd
-   ```
-
-2. Дождитесь `Verified: …matmul.csv`. Скрипт проверяет произведение матриц из единиц, а на остальных данных сверяет ответы с наивным умножением. В `build-local\matmul.csv` смотрите размер `n`, метод `method`, число потоков `threads` и время `seconds`.
-3. Откройте графики из проверочного прогона в `build-local\plots-matrix` или обновите их по своему CSV.
-
-   ```powershell
-   python .\SEM2\plot_benchmarks.py matrix .\build-local\matmul.csv --out .\build-local\plots-matrix
-   ```
-
-   В выбранной папке откройте `matrix-time.png`, `matrix-speedup.png` и `matrix-efficiency.png`.
+В папке появятся графики времени, ускорения и эффективности.
 
 ## Лабораторная 2. Распараллеливание циклов
 
-1. Для проверки одной задачи выполните её команду. Все файлы из таблицы появятся в `build-local`.
+Запустите OpenMP и MPI по отдельности, затем передайте оба CSV скрипту графиков.
 
-   | Задача и способ решения | Команда | Замеры после отдельного запуска |
-   | --- | --- | --- |
-   | Эталон, OpenMP. Независимые строки распределяются между потоками. | `.\SEM2\lab_2\run_ref.cmd` | `loops-omp-ref.csv` |
-   | Эталон, MPI. Независимые строки распределяются между процессами. | `.\SEM2\lab_2\run_ref_mpi.cmd` | `loops-mpi-ref.csv` |
-   | 1ж. MPI распределяет независимые цепочки вычислений. | `.\SEM2\lab_2\run_1zh.cmd` | `loops-mpi-1zh.csv` |
-   | 2ж. OpenMP записывает результат в отдельную матрицу и сохраняет исходные значения для чтения. | `.\SEM2\lab_2\run_2zh.cmd` | `loops-omp-2zh.csv` |
-   | 3ж. Процессы MPI обмениваются граничными строками. | `.\SEM2\lab_2\run_3zh.cmd` | `loops-mpi-3zh.csv` |
+```powershell
+python .\SEM2\plot_benchmarks.py loops .\build-local\loops-omp.csv .\build-local\loops-mpi.csv --out .\build-local\plots-loops
+```
 
-2. Для замеров всех вариантов запустите по отдельности OpenMP и MPI.
-
-   ```powershell
-   .\SEM2\lab_2\run_loops.cmd
-   .\SEM2\lab_2\run_loops_mpi.cmd
-   ```
-
-3. Дождитесь сообщения `Verified` после каждого запуска. Сравнение с последовательной версией выполняется на сетке `77×83`. Замеры на сетке `5000×5000` ищите в `build-local\loops-omp.csv` и `build-local\loops-mpi.csv`.
-4. Откройте графики из проверочного прогона в `build-local\plots-loops` или обновите их по двум CSV.
-
-   ```powershell
-   python .\SEM2\plot_benchmarks.py loops .\build-local\loops-omp.csv .\build-local\loops-mpi.csv --out .\build-local\plots-loops
-   ```
-
-   В `build-local\plots-loops` откройте `loops-speedup.png` и `loops-efficiency.png`. [Описание зависимостей и проверок](lab_2/README.md).
+Графики сравнивают ускорение и эффективность для 1, 2 и 4 исполнителей.
 
 ## Лабораторная 3. Краевая задача, тяжёлый вариант В4
 
-Решаем `y'' = a(y³ − y)` на `[-10, 10]` при `y(−10) = y(10) = √2`. Используем схему Нумерова и метод Ньютона. Систему для поправок решаем циклической редукцией с OpenMP.
-
-1. Запустите скрипт. Он рассчитает решение для пяти значений `a` от 100 до 1 000 000. Число потоков при необходимости автоматически увеличится, чтобы выдержать шаг сетки.
-
-   ```powershell
-   .\SEM2\lab_3\run_numerov.cmd
-   ```
-
-2. Дождитесь `Saved: …numerov.csv`. В `build-local\numerov.csv` смотрите `iterations`, `residual` и `h_sqrt_a`. Величина `h_sqrt_a` показывает отношение шага сетки к масштабу `1/√a` и должен быть не больше `0,1`.
-
-   ```powershell
-   Import-Csv .\build-local\numerov.csv | Format-Table a, points, threads, iterations, residual, h_sqrt_a
-   ```
-
-3. Для просмотра решения по точкам откройте файл нужного значения `a`, например `build-local\numerov-1000.csv`. В нём два столбца, `x` и `y`. [Параметры отдельного расчёта и проверка точности](lab_3/README.md).
+В `build-local/numerov.csv` сохраняется сводка из терминала. Для профиля решения откройте `numerov-<a>.csv` с колонками `x` и `y`, например `build-local/numerov-1000.csv`.

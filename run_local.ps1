@@ -88,15 +88,21 @@ function Get-Sha256([string]$Path) {
     }
 }
 
+function Write-Results([string]$Path, [string[]]$Rows) {
+    Set-Content -LiteralPath $Path -Value $Rows -Encoding Ascii
+    $Rows | ConvertFrom-Csv | Format-Table -AutoSize | Out-String -Width 160
+}
+
 function Invoke-LoopBenchmarks([string]$Backend, [string[]]$Variants) {
     $side = 5000
     $repeats = 3
     $checks = (New-Item -ItemType Directory -Force (Join-Path $build "results-$Backend")).FullName
     $suffix = if ($Variant) { "-$Variant" }
     $csv = Join-Path $build "loops-$Backend$suffix.csv"
-    @(
+    $rows = @(
         'variant,backend,rows,cols,workers,seconds'
         foreach ($variant in $Variants) {
+            Write-Host "Running $variant ($Backend) on a ${side}x${side} grid."
             $reference = Join-Path $checks "$variant-seq.txt"
             Invoke-Program loops @($variant, 'seq', 77, 83, 1, $reference) | Out-Null
             $hash = Get-Sha256 $reference
@@ -119,7 +125,9 @@ function Invoke-LoopBenchmarks([string]$Backend, [string[]]$Variants) {
                 }
             }
         }
-    ) | Set-Content -LiteralPath $csv -Encoding Ascii
+    )
+    Write-Host 'Sequential and parallel results matched on the 77x83 check grid.'
+    Write-Results $csv $rows
     Write-Host "Verified: $csv"
 }
 
@@ -141,12 +149,15 @@ try {
         'matmul' {
             $csv = Join-Path $build 'matmul.csv'
             Invoke-Program matmul @(512, 1, 1, 64, 'ones') | Out-Null
-            @(
+            Write-Host 'Matrix check passed. Every entry of the 512x512 product of ones is 512.'
+            $rows = @(
                 'n,method,threads,seconds'
                 foreach ($size in 32, 64, 128, 256, 512, 1024) {
+                    Write-Host "Measuring matrix size $size."
                     Invoke-Program matmul @($size, 3, $workers, 64)
                 }
-            ) | Set-Content -LiteralPath $csv -Encoding Ascii
+            )
+            Write-Results $csv $rows
             Write-Host "Verified: $csv"
         }
         'loops' {
@@ -160,7 +171,7 @@ try {
         }
         'numerov' {
             $csv = Join-Path $build 'numerov.csv'
-            @(
+            $rows = @(
                 'a,threads,points_per_thread,points,h,h_sqrt_a,iterations,y_center,residual,seconds'
                 foreach ($a in 100, 1000, 10000, 100000, 1000000) {
                     $minimum = [Math]::Floor(200 * [Math]::Sqrt($a)) + 2
@@ -169,7 +180,8 @@ try {
                     $solution = Join-Path $build "numerov-$a.csv"
                     Invoke-Program numerov @($a, $points, $threads, $solution)
                 }
-            ) | Set-Content -LiteralPath $csv -Encoding Ascii
+            )
+            Write-Results $csv $rows
             Write-Host "Saved: $csv"
         }
         default {
