@@ -32,8 +32,7 @@ int main(int argc, char *argv[])
 
         #pragma omp barrier
 
-        #pragma omp master
-        {
+        if (tid == 0) {
             double total = 0.0;
             int k;
 

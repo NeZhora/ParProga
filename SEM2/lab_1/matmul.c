@@ -9,20 +9,15 @@
 
 #include "../wall_time.h"
 
-#ifdef MATMUL_CUDA
-#include "cuda/matmul_cuda.h"
-#endif
-
 typedef struct {
     const double *data;
     int stride;
 } Matrix;
 
-enum { NAIVE, TRANSPOSED, STRASSEN, TRANSPOSED_OMP, STRASSEN_OMP, CUDA_KERNEL, CUDA_TOTAL };
+enum { NAIVE, TRANSPOSED, STRASSEN, STRASSEN_OMP };
 
 static const char *const method_names[] = {
-    "naive", "transposed", "strassen", "transposed_omp", "strassen_omp",
-    "cuda_kernel", "cuda_total"
+    "naive", "transposed", "strassen", "strassen_omp"
 };
 
 static void *allocate(size_t count, size_t size)
@@ -96,8 +91,8 @@ static void transposed(Matrix a, Matrix b, double *c, int stride, int n,
         multiply_row(a, bt, c, stride, n, i);
 }
 
-static void transposed_omp(Matrix a, Matrix b, double *c, int stride, int n,
-                           double *bt)
+static void strassen_leaf_omp(Matrix a, Matrix b, double *c, int stride, int n,
+                             double *bt)
 {
     #pragma omp parallel
     {
@@ -215,7 +210,7 @@ static void strassen_omp(Matrix a, Matrix b, double *c, int n, int cutoff,
                          double *work)
 {
     if (n <= cutoff) {
-        transposed_omp(a, b, c, n, n, work);
+        strassen_leaf_omp(a, b, c, n, n, work);
         return;
     }
 
@@ -272,8 +267,6 @@ static void run_method(const Benchmark *bench, int method, double *output)
         naive(a.data, b.data, output, n);
     } else if (method == TRANSPOSED) {
         transposed(a, b, output, n, n, bench->work);
-    } else if (method == TRANSPOSED_OMP) {
-        transposed_omp(a, b, output, n, n, bench->work);
     } else {
         const int padded = bench->padded;
         if (padded != n) {
@@ -338,25 +331,6 @@ static void measure(const Benchmark *bench, int method, double *result,
     print_median(bench->n, method, threads, repeats, seconds);
 }
 
-#ifdef MATMUL_CUDA
-static void measure_cuda(const Benchmark *bench, double *result, const double *expected,
-                         int repeats, double *seconds)
-{
-    CudaMatmul *gpu = cuda_prepare(bench->n);
-    double *kernel_seconds = allocate((size_t)repeats, sizeof *kernel_seconds);
-    double warmup_kernel, warmup_total;
-    cuda_multiply(gpu, bench->a, bench->b, result, &warmup_kernel, &warmup_total);
-    for (int rep = 0; rep < repeats; ++rep) {
-        cuda_multiply(gpu, bench->a, bench->b, result, &kernel_seconds[rep], &seconds[rep]);
-        verify(result, expected, bench->n, 0, CUDA_KERNEL);
-    }
-    print_median(bench->n, CUDA_KERNEL, 0, repeats, kernel_seconds);
-    print_median(bench->n, CUDA_TOTAL, 0, repeats, seconds);
-    free(kernel_seconds);
-    cuda_release(gpu);
-}
-#endif
-
 int main(int argc, char **argv)
 {
     int n = argc > 1 ? parse_positive(argv[1], 8192) : 0;
@@ -404,16 +378,11 @@ int main(int argc, char **argv)
             fprintf(stderr, "OpenMP supplied %d threads, requested %d\n", actual, threads);
             return EXIT_FAILURE;
         }
-        measure(&bench, TRANSPOSED_OMP, result, reference, ones, threads, repeats, seconds);
         measure(&bench, STRASSEN_OMP, result, reference, ones, threads, repeats, seconds);
         if (threads == max_threads)
             break;
         threads = threads <= max_threads / 2 ? 2 * threads : max_threads;
     }
-
-#ifdef MATMUL_CUDA
-    measure_cuda(&bench, result, reference, repeats, seconds);
-#endif
 
     free(bench.c);
     free(bench.b_pad);

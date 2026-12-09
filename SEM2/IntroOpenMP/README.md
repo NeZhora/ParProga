@@ -43,9 +43,9 @@ cat omp_seq-*.out
 В PowerShell из корня репозитория выполните команду нужной задачи. Параметр `-N` задаёт число слагаемых гармонической суммы.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\IntroOpenMP\run_omp_hello.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\IntroOpenMP\run_omp_harmonic.ps1 -N 10
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\IntroOpenMP\run_omp_seq.ps1
+.\SEM2\IntroOpenMP\run_omp_hello.cmd
+.\SEM2\IntroOpenMP\run_omp_harmonic.cmd -N 10
+.\SEM2\IntroOpenMP\run_omp_seq.cmd
 ```
 
 На Linux отдельные программы можно проверить после сборки.

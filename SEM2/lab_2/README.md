@@ -1,6 +1,6 @@
 # Лабораторная 2. Эффективное распараллеливание циклов, вариант «ж»
 
-Обозначения в программах `ref`, `1zh`, `2zh` и `3zh` соответствуют эталонному циклу и задачам 1ж, 2ж, 3ж. Все четыре задачи имеют последовательную реализацию. Эталон запускается также через OpenMP и MPI.
+Обозначения в программах `ref`, `1zh`, `2zh` и `3zh` соответствуют эталонному циклу и задачам 1ж, 2ж, 3ж. Все четыре задачи имеют последовательную реализацию. Эталон запускается также через OpenMP и MPI. Задания приведены в методичке «Эффективное распараллеливание циклов» (МФТИ, 2023), с. 16–17, 21, 25, 29–30.
 
 ## Зависимости и решение
 
@@ -18,21 +18,23 @@
 ## Запуск на Windows
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_loops.ps1 -Full
+.\SEM2\lab_2\run_loops.cmd
+.\SEM2\lab_2\run_loops_mpi.cmd
 ```
 
-Эта команда запускает всю лабораторную. Для отдельной задачи выберите одну строку.
+Первая команда запускает эталон и 2ж на OpenMP. Вторая запускает эталон, 1ж и 3ж через MPI. Для отдельного варианта выберите его команду.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_ref.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_1zh.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_2zh.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\SEM2\lab_2\run_3zh.ps1
+.\SEM2\lab_2\run_ref.cmd
+.\SEM2\lab_2\run_ref_mpi.cmd
+.\SEM2\lab_2\run_1zh.cmd
+.\SEM2\lab_2\run_2zh.cmd
+.\SEM2\lab_2\run_3zh.cmd
 ```
 
 При отдельном запуске имя CSV содержит вариант, например `loops-mpi-1zh.csv`.
 
-Запускайте из корня репозитория. Скрипт проверит совпадение результатов на сетке `77×83` и запишет замеры в `build-local/loops-omp.csv` и `build-local/loops-mpi.csv`. Эти файлы можно передать скрипту [построения графиков](../../README.md#локальный-запуск-на-windows).
+Запускайте из корня репозитория. Оба сценария проверяют совпадение файлов с последовательной версией на сетке `77×83` и замеряют время на сетке `5000×5000` при 1, 2 и 4 исполнителях. Основные замеры сохраняются в `build-local/loops-omp.csv` и `build-local/loops-mpi.csv`. [Команды построения графиков](../README.md#лабораторная-2-распараллеливание-циклов)
 
 ## Запуск на кластере
 
