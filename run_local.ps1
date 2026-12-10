@@ -13,7 +13,7 @@ $workers = 4
 $gcc = Join-Path $PSScriptRoot '.tools/mingw64/bin/gcc.exe'
 if (!(Test-Path -LiteralPath $gcc -PathType Leaf)) {
     $gcc = (Get-Command gcc.exe -ErrorAction SilentlyContinue).Source
-    if (!$gcc) { throw 'GCC x64 with OpenMP and POSIX threads is required. See README.md.' }
+    if (!$gcc) { throw 'GCC x64 with OpenMP and POSIX threads is required. See SEM2/README.md.' }
 }
 $mpiPrograms = 'mpi_hello', 'mpi_harmonic', 'mpi_ring', 'transport_mpi', 'mpi_latency', 'integralMPI', 'loops_mpi'
 $isMpi = $program -in $mpiPrograms
@@ -32,7 +32,7 @@ if ($isMpi) {
     if ($env:MSMPI_LIB64) { $mpiLibraryDirectory = $env:MSMPI_LIB64 }
     $mpiLibrary = Join-Path $mpiLibraryDirectory 'msmpi.lib'
     if (!(Test-Path -LiteralPath (Join-Path $mpiInclude 'mpi.h')) -or !(Test-Path -LiteralPath $mpiLibrary)) {
-        throw 'Microsoft MPI SDK x64 is required. See README.md.'
+        throw 'Microsoft MPI SDK x64 is required. See SEM2/README.md.'
     }
     $launcher = if ($mpiRuntimeDirectory) { Join-Path $mpiRuntimeDirectory 'mpiexec.exe' }
     if (!$launcher -or !(Test-Path -LiteralPath $launcher -PathType Leaf)) {
@@ -42,12 +42,15 @@ if ($isMpi) {
         $mpiBin = if ($env:MSMPI_BIN) { $env:MSMPI_BIN } else { Join-Path $env:ProgramFiles 'Microsoft MPI/Bin' }
         $launcher = Join-Path $mpiBin 'mpiexec.exe'
         if (!(Test-Path -LiteralPath $launcher -PathType Leaf)) {
-            throw 'Microsoft MPI Runtime is required. See README.md.'
+            throw 'Microsoft MPI Runtime is required. See SEM2/README.md.'
         }
     }
 }
 
 $build = (New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot 'build-local')).FullName
+$data = if ($program -in 'matmul', 'loops', 'loops_mpi', 'numerov') {
+    (New-Item -ItemType Directory -Force (Join-Path $sourceFile.DirectoryName 'data')).FullName
+}
 
 function Build-Program([IO.FileInfo]$File) {
     $flags = @('-lm')
@@ -96,9 +99,9 @@ function Write-Results([string]$Path, [string[]]$Rows) {
 function Invoke-LoopBenchmarks([string]$Backend, [string[]]$Variants) {
     $side = 5000
     $repeats = 3
-    $checks = (New-Item -ItemType Directory -Force (Join-Path $build "results-$Backend")).FullName
+    $checks = (New-Item -ItemType Directory -Force (Join-Path $data "results-$Backend")).FullName
     $suffix = if ($Variant) { "-$Variant" }
-    $csv = Join-Path $build "loops-$Backend$suffix.csv"
+    $csv = Join-Path $data "loops-$Backend$suffix.csv"
     $rows = @(
         'variant,backend,rows,cols,workers,seconds'
         foreach ($variant in $Variants) {
@@ -147,7 +150,7 @@ try {
     Build-Program $sourceFile
     switch ($program) {
         'matmul' {
-            $csv = Join-Path $build 'matmul.csv'
+            $csv = Join-Path $data 'matmul.csv'
             Invoke-Program matmul @(512, 1, 1, 64, 'ones') | Out-Null
             Write-Host 'Matrix check passed. Every entry of the 512x512 product of ones is 512.'
             $rows = @(
@@ -170,14 +173,14 @@ try {
             Invoke-LoopBenchmarks mpi $variants
         }
         'numerov' {
-            $csv = Join-Path $build 'numerov.csv'
+            $csv = Join-Path $data 'numerov.csv'
             $rows = @(
                 'a,threads,points_per_thread,points,h,h_sqrt_a,iterations,y_center,residual,seconds'
                 foreach ($a in 100, 1000, 10000, 100000, 1000000) {
                     $minimum = [Math]::Floor(200 * [Math]::Sqrt($a)) + 2
                     $threads = [int][Math]::Max($workers, [Math]::Ceiling($minimum / 4000))
                     $points = [int][Math]::Max(400, [Math]::Ceiling($minimum / $threads))
-                    $solution = Join-Path $build "numerov-$a.csv"
+                    $solution = Join-Path $data "numerov-$a.csv"
                     Invoke-Program numerov @($a, $points, $threads, $solution)
                 }
             )
