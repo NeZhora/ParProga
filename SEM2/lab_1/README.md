@@ -101,4 +101,4 @@ Slurm пишет таблицу в `matmul-<id>.out`. Для запуска од
 - **Что параллелится и где нужен барьер.** Независимы строки результата и верхнеуровневые произведения Штрассена. До порога умножение начинается после окончания транспонирования, выше порога сборка результата начинается после всех семи произведений. При восьми потоках на верхнем уровне один поток может простаивать.
 - **Где применить SIMD.** После транспонирования можно загружать в векторные регистры соседние элементы строк, умножать несколько пар за инструкцию и суммировать накопленные полосы в конце скалярного произведения.
 
-[Методичка](../PRPNT/Palyan-R-L-Issledovanie-algoritmov-i-metodov-optimizatsii-vychislenii-v-zadache-matrichnogo-umnozheniya-uchebno-meto.pdf) · [PDF для защиты](report.pdf)
+[Методичка](../PRPNT/Palyan-R-L-Issledovanie-algoritmov-i-metodov-optimizatsii-vychislenii-v-zadache-matrichnogo-umnozheniya-uchebno-meto.pdf) · [PDF для защиты](../PRPNT/reports/report1.pdf)

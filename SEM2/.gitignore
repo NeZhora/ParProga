@@ -17,8 +17,5 @@
 *.out
 *.err
 *.pdf
-!/lab_1/report.pdf
-!/lab_2/report.pdf
-!/lab_3/report.pdf
-!/IntroOpenMP/report.pdf
+!/PRPNT/reports/report[0-3].pdf
 __pycache__/

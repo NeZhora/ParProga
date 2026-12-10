@@ -23,9 +23,9 @@
 
 | Работа | Файлы в `data/` | Ноутбук и отчёт |
 | --- | --- | --- |
-| Лаба 1. Матрицы | `matmul.csv` | [Графики](lab_1/analysis.ipynb) · [PDF](lab_1/report.pdf) |
-| Лаба 2. Циклы | `loops-omp.csv`, `loops-mpi.csv`, проверочные матрицы в `results-omp/` и `results-mpi/` | [Графики](lab_2/analysis.ipynb) · [PDF](lab_2/report.pdf) |
-| Лаба 3. Краевая задача В4 | `numerov.csv`, профили `numerov-<a>.csv` | [Графики](lab_3/analysis.ipynb) · [PDF](lab_3/report.pdf) |
+| Лаба 1. Матрицы | `matmul.csv` | [Графики](lab_1/analysis.ipynb) · [PDF](PRPNT/reports/report1.pdf) |
+| Лаба 2. Циклы | `loops-omp.csv`, `loops-mpi.csv`, проверочные матрицы в `results-omp/` и `results-mpi/` | [Графики](lab_2/analysis.ipynb) · [PDF](PRPNT/reports/report2.pdf) |
+| Лаба 3. Краевая задача В4 | `numerov.csv`, профили `numerov-<a>.csv` | [Графики](lab_3/analysis.ipynb) · [PDF](PRPNT/reports/report3.pdf) |
 
 ## Вводные задачи OpenMP
 
@@ -65,4 +65,4 @@ gcc -O2 -Wall -Wextra -fopenmp omp_sequential.c -o omp_sequential
 
 Для локального запуска задайте, например, `OMP_NUM_THREADS=4 ./omp_harmonic 10`. На кластере запустите нужный `run_omp_*.sh` через `sbatch`. Результат задания появится в его файле `.out`, ошибки — в `.err`.
 
-[PDF для защиты](IntroOpenMP/report.pdf)
+[PDF для защиты](PRPNT/reports/report0.pdf)
